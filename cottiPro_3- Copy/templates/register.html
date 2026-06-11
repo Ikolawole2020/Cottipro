@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <a href="{{ url_for('main.index') }}" class="auth-brand">
+          <span class="brand-icon">◆</span> BitVista
+        </a>
+        <h2>Create Account</h2>
+        <p class="text-secondary">Join the world's leading crypto trading platform</p>
+      </div>
+
+      <form method="post" class="auth-form">
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+          {{ form.email.label(class="form-label-custom") }}
+          {{ form.email(class="form-input-custom", placeholder="Enter your email") }}
+        </div>
+
+        <div class="mb-3">
+          {{ form.password.label(class="form-label-custom") }}
+          <div class="password-input-wrapper">
+            {{ form.password(class="form-input-custom", placeholder="Create a password", id="passwordField") }}
+            <button type="button" class="password-toggle" onclick="togglePassword()">
+              <i class="fa-solid fa-eye" id="toggleIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          {{ form.confirm_password.label(class="form-label-custom") }}
+          <div class="password-input-wrapper">
+            {{ form.confirm_password(class="form-input-custom", placeholder="Confirm your password", id="confirmPasswordField") }}
+            <button type="button" class="password-toggle" onclick="toggleConfirmPassword()">
+              <i class="fa-solid fa-eye" id="toggleConfirmIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-check mb-4">
+          <input type="checkbox" class="form-check-input" id="uapCheck" required>
+          <label class="form-check-label text-secondary" for="uapCheck">
+            I agree to the <a href="{{ url_for('main.uap') }}" class="text-accent">User Agreement</a> and <a href="{{ url_for('main.uap') }}" class="text-accent">Privacy Policy</a>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary-custom w-100 mb-3">
+          <i class="fa-solid fa-user-plus"></i> Create Account
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <p class="text-secondary mb-0">
+          Already have an account?
+          <a href="{{ url_for('auth.login') }}" class="text-accent">Sign in</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="auth-info">
+      <div class="info-card">
+        <div class="info-icon">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h4>Verified Users</h4>
+        <p>Join 2M+ trusted traders</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">
+          <i class="fa-solid fa-globe"></i>
+        </div>
+        <h4>Global Access</h4>
+        <p>130+ countries supported</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">
+          <i class="fa-solid fa-gift"></i>
+        </div>
+        <h4>Trading Bonus</h4>
+        <p>Get started with rewards</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .auth-page {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xl) var(--space-md);
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+  }
+
+  .auth-container {
+    display: flex;
+    gap: var(--space-2xl);
+    max-width: 900px;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .auth-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: var(--space-2xl);
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .auth-header {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+  }
+
+  .auth-brand {
+    display: inline-block;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--accent-primary) !important;
+    margin-bottom: var(--space-lg);
+    text-decoration: none;
+  }
+
+  .auth-brand .brand-icon {
+    font-size: 1rem;
+  }
+
+  .auth-header h2 {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-xs);
+  }
+
+  .auth-form {
+    margin-bottom: var(--space-lg);
+  }
+
+  .password-input-wrapper {
+    position: relative;
+  }
+
+  .password-toggle {
+    position: absolute;
+    right: var(--space-md);
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .password-toggle:hover {
+    color: var(--text-primary);
+  }
+
+  .form-check-input {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+  }
+
+  .form-check-input:checked {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+  }
+
+  .auth-footer {
+    text-align: center;
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--border-color);
+  }
+
+  .auth-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .info-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    text-align: center;
+    max-width: 200px;
+  }
+
+  .info-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: var(--accent-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--space-md);
+  }
+
+  .info-icon i {
+    font-size: 1.25rem;
+    color: var(--accent-primary);
+  }
+
+  .info-card h4 {
+    font-size: 0.9375rem;
+    margin-bottom: var(--space-xs);
+  }
+
+  .info-card p {
+    font-size: 0.8125rem;
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 768px) {
+    .auth-info {
+      flex-direction: row;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .info-card {
+      max-width: 150px;
+      padding: var(--space-md);
+    }
+  }
+
+  @media (max-width: 576px) {
+    .auth-card {
+      padding: var(--space-lg);
+    }
+
+    .auth-info {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  function togglePassword() {
+    const passwordField = document.getElementById('passwordField');
+    const toggleIcon = document.getElementById('toggleIcon');
+    
+    if (passwordField.type === 'password') {
+      passwordField.type = 'text';
+      toggleIcon.classList.remove('fa-eye');
+      toggleIcon.classList.add('fa-eye-slash');
+    } else {
+      passwordField.type = 'password';
+      toggleIcon.classList.remove('fa-eye-slash');
+      toggleIcon.classList.add('fa-eye');
+    }
+  }
+
+  function toggleConfirmPassword() {
+    const passwordField = document.getElementById('confirmPasswordField');
+    const toggleIcon = document.getElementById('toggleConfirmIcon');
+    
+    if (passwordField.type === 'password') {
+      passwordField.type = 'text';
+      toggleIcon.classList.remove('fa-eye');
+      toggleIcon.classList.add('fa-eye-slash');
+    } else {
+      passwordField.type = 'password';
+      toggleIcon.classList.remove('fa-eye-slash');
+      toggleIcon.classList.add('fa-eye');
+    }
+  }
+</script>
+{% endblock %}

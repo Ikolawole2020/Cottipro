@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <!-- Back Link -->
+      <a href="{{ url_for('admin.admin_dashboard') }}" class="back-link mb-4 d-inline-block">
+        <i class="fa-solid fa-arrow-left me-2"></i>Back to Dashboard
+      </a>
+
+      <div class="card-custom">
+        <div class="card-header-custom">
+          <h5 class="mb-0"><i class="fa-solid fa-user-edit me-2 text-accent"></i>Edit User</h5>
+        </div>
+        <div class="card-body-custom">
+          <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label-custom">Email</label>
+                {{ form.email(class="form-input-custom") }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label-custom">Balance</label>
+                {{ form.balance(class="form-input-custom") }}
+              </div>
+            </div>
+            
+            <div class="row g-3 mt-2">
+              <div class="col-md-6">
+                <label class="form-label-custom">Wallet Address</label>
+                <input type="text" name="wallet_address" class="form-input-custom" value="{{ user.wallet.address }}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label-custom">Credit Score</label>
+                <input type="number" name="credit_score" class="form-input-custom" value="{{ user.credit_score }}">
+              </div>
+            </div>
+            
+            <div class="row g-3 mt-2">
+              <div class="col-md-6">
+                <label class="form-label-custom">New Password (leave blank to keep current)</label>
+                {{ form.new_password(class="form-input-custom", placeholder="Enter new password") }}
+              </div>
+              <div class="col-md-6">
+                <div class="form-check-custom mt-4">
+                  {{ form.is_frozen(class="form-check-input") }}
+                  <label class="form-check-label" for="is_frozen">
+                    <span class="badge-custom badge-warning">Freeze Account</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            
+            <div class="d-grid mt-4">
+              {{ form.submit(class="btn btn-primary-custom") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .back-link {
+    color: var(--text-secondary);
+    font-weight: 500;
+    transition: color var(--transition-fast);
+  }
+
+  .back-link:hover {
+    color: var(--accent-primary);
+  }
+
+  .form-check-custom {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .form-check-input {
+    width: 18px;
+    height: 18px;
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+    cursor: pointer;
+  }
+
+  .form-check-input:checked {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+  }
+</style>
+{% endblock %}

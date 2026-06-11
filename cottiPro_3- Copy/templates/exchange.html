@@ -1,0 +1,633 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  {% for category, message in messages %}
+  <div class="alert alert-{{ 'info' if category == 'message' else category }} alert-dismissible fade show" role="alert">
+    <i class="fa-solid {{ 'fa-info-circle' if category == 'message' else 'fa-check-circle' if category == 'success' else 'fa-exclamation-circle' if category == 'warning' else 'fa-times-circle' }} me-2"></i>
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% endwith %}
+
+  <div class="row g-4">
+    <!-- Market Sidebar -->
+    <div class="col-lg-3">
+      <div class="card-custom h-100">
+        <div class="card-header-custom">
+          <h5 class="mb-0"><i class="fa-solid fa-list me-2 text-accent"></i>Market</h5>
+        </div>
+        <div class="card-body-custom p-0" style="max-height: 500px; overflow-y: auto;">
+          <table class="table-custom">
+            <tbody>
+              {% if market_data %}
+              {% for coin in market_data[:15] %}
+              <tr class="coin-row" onclick="updateChart('{{ coin.symbol }}', '{{ coin.name }}')">
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <img src="{{ coin.image }}" alt="{{ coin.name }}" class="coin-icon" style="width: 24px; height: 24px;">
+                    <div>
+                      <span class="coin-name">{{ coin.symbol|upper }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-end">
+                  <span class="coin-price">${{ "%.2f"|format(coin.current_price) }}</span>
+                </td>
+                <td class="text-end">
+                  <span class="coin-change {{ 'positive' if coin.price_change_percentage_24h > 0 else 'negative' }}">
+                    {{ "%.1f"|format(coin.price_change_percentage_24h) }}%
+                  </span>
+                </td>
+              </tr>
+              {% endfor %}
+              {% else %}
+              <tr>
+                <td colspan="3" class="text-center py-3 text-muted">No data</td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart & Trade -->
+    <div class="col-lg-9">
+      <div class="row g-4">
+        <!-- Chart Section -->
+        <div class="col-12">
+          <div class="card-custom">
+            <div class="card-header-custom">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                  <span id="chartTitle">BTC/USD</span>
+                  <span class="text-muted ms-2" id="chartPrice">$0.00</span>
+                </h5>
+                <div class="btn-group">
+                  <button class="btn btn-sm btn-secondary-custom" onclick="setChartTimeframe('1')">1D</button>
+                  <button class="btn btn-sm btn-secondary-custom" onclick="setChartTimeframe('7')">1W</button>
+                  <button class="btn btn-sm btn-secondary-custom" onclick="setChartTimeframe('30')">1M</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-body-custom">
+              <div class="chart-container" style="height: 350px;">
+                <canvas id="myChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trade Form -->
+        <div class="col-lg-5">
+          <div class="card-custom">
+            <div class="card-header-custom">
+              <h5 class="mb-0"><i class="fa-solid fa-exchange me-2 text-accent"></i>Trade</h5>
+            </div>
+            <div class="card-body-custom">
+              <!-- Order Type Tabs -->
+              <ul class="nav nav-pills mb-3" role="tablist">
+                <li class="nav-item flex-fill" role="presentation">
+                  <button class="nav-link active w-100" id="market-tab" data-bs-toggle="pill" data-bs-target="#market-form" type="button">
+                    Market
+                  </button>
+                </li>
+                <li class="nav-item flex-fill" role="presentation">
+                  <button class="nav-link w-100" id="limit-tab" data-bs-toggle="pill" data-bs-target="#limit-form" type="button">
+                    Limit
+                  </button>
+                </li>
+                <li class="nav-item flex-fill" role="presentation">
+                  <button class="nav-link w-100" id="stop-tab" data-bs-toggle="pill" data-bs-target="#stop-form" type="button">
+                    Stop-Loss
+                  </button>
+                </li>
+              </ul>
+
+              <!-- Buy/Sell Tabs -->
+              <ul class="nav nav-pills mb-4" role="tablist">
+                <li class="nav-item flex-fill" role="presentation">
+                  <button class="nav-link active w-100" id="buy-tab" data-bs-toggle="pill" data-bs-target="#buy-form" type="button">
+                    <i class="fa-solid fa-arrow-up me-1"></i> Buy
+                  </button>
+                </li>
+                <li class="nav-item flex-fill" role="presentation">
+                  <button class="nav-link w-100" id="sell-tab" data-bs-toggle="pill" data-bs-target="#sell-form" type="button">
+                    <i class="fa-solid fa-arrow-down me-1"></i> Sell
+                  </button>
+                </li>
+              </ul>
+
+              <div class="tab-content">
+                <!-- Market Order Form -->
+                <div class="tab-pane fade show active" id="market-form">
+                  <form method="POST" id="marketTradeForm" onsubmit="return showConfirmation(event, 'market')">
+                    <input type="hidden" name="order_type" value="market">
+                    <input type="hidden" name="type" id="marketType" value="buy">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                      <label class="form-label-custom">Asset</label>
+                      {{ form.symbol(class="form-select-custom") }}
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label-custom">Pair</label>
+                      {{ form.pair(class="form-select-custom") }}
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label-custom">Quantity</label>
+                      {{ form.quantity(class="form-input-custom", placeholder="Enter amount") }}
+                    </div>
+                    <div class="trade-summary mb-3">
+                      <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Total</span>
+                        <span class="trade-total">$0.00</span>
+                      </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom btn-buy w-100" id="marketSubmitBtn">
+                      <i class="fa-solid fa-arrow-up"></i> Buy
+                    </button>
+                  </form>
+                </div>
+
+                <!-- Limit Order Form -->
+                <div class="tab-pane fade" id="limit-form">
+                  <form method="POST" id="limitTradeForm" onsubmit="return showConfirmation(event, 'limit')">
+                    <input type="hidden" name="order_type" value="limit">
+                    <input type="hidden" name="type" id="limitType" value="buy">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                      <label class="form-label-custom">Asset</label>
+                      {{ form.symbol(class="form-select-custom") }}
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label-custom">Pair</label>
+                      {{ form.pair(class="form-select-custom") }}
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label-custom">Limit Price</label>
+                      {{ form.price(class="form-input-custom", placeholder="Enter limit price") }}
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label-custom">Quantity</label>
+                      {{ form.quantity(class="form-input-custom", placeholder="Enter amount") }}
+                    </div>
+                    <div class="trade-summary mb-3">
+                      <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Total</span>
+                        <span class="trade-total">$0.00</span>
+                      </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom btn-buy w-100" id="limitSubmitBtn">
+                      <i class="fa-solid fa-arrow-up"></i> Buy
+                    </button>
+                  </form>
+                </div>
+
+                <!-- Stop-Loss Order Form -->
+                <div class="tab-pane fade" id="stop-form">
+                  <form method="POST" id="stopTradeForm" onsubmit="return showConfirmation(event, 'stop_loss')">
+                    <input type="hidden" name="order_type" value="stop_loss">
+                    <input type="hidden" name="type" id="stopType" value="buy">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                      <label class="form-label-custom">Asset</label>
+                      {{ form.symbol(class="form-select-custom") }}
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label-custom">Pair</label>
+                      {{ form.pair(class="form-select-custom") }}
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label-custom">Stop Price</label>
+                      {{ form.stop_price(class="form-input-custom", placeholder="Enter stop price") }}
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label-custom">Quantity</label>
+                      {{ form.quantity(class="form-input-custom", placeholder="Enter amount") }}
+                    </div>
+                    <div class="trade-summary mb-3">
+                      <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Total</span>
+                        <span class="trade-total">$0.00</span>
+                      </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom btn-buy w-100" id="stopSubmitBtn">
+                      <i class="fa-solid fa-arrow-up"></i> Buy
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orders & Transactions -->
+        <div class="col-lg-7">
+          <!-- Open Orders -->
+          {% if open_orders %}
+          <div class="card-custom mb-4">
+            <div class="card-header-custom">
+              <h5 class="mb-0"><i class="fa-solid fa-list-check me-2 text-accent"></i>Open Orders</h5>
+            </div>
+            <div class="card-body-custom p-0">
+              <table class="table-custom">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Asset</th>
+                    <th>Side</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for order in open_orders %}
+                  <tr>
+                    <td><span class="badge bg-info">{{ order.order_type }}</span></td>
+                    <td>{{ order.symbol|upper }}/{{ order.pair }}</td>
+                    <td><span class="badge bg-{{ 'success' if order.side == 'buy' else 'danger' }}">{{ order.side }}</span></td>
+                    <td>{{ order.quantity }}</td>
+                    <td>${{ "%.2f"|format(order.price) if order.price else 'Market' }}</td>
+                    <td>
+                      <a href="{{ url_for('main.cancel_order', order_id=order.id) }}" class="btn btn-sm btn-outline-danger">
+                        <i class="fa-solid fa-times"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Transaction History -->
+          <div class="card-custom">
+            <div class="card-header-custom">
+              <h5 class="mb-0"><i class="fa-solid fa-history me-2 text-accent"></i>Recent Trades</h5>
+            </div>
+            <div class="card-body-custom p-0">
+              <table class="table-custom">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Asset</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for transaction in transactions[:10] %}
+                  <tr>
+                    <td class="text-muted">{{ transaction.timestamp.strftime('%H:%M:%S') if transaction.timestamp else 'N/A' }}</td>
+                    <td>
+                      <span class="coin-name">{{ transaction.symbol|upper }}</span>
+                    </td>
+                    <td>
+                      <span class="badge-custom {{ 'badge-success' if transaction.type == 'buy' else 'badge-danger' }}">
+                        {{ transaction.type|upper }}
+                      </span>
+                    </td>
+                    <td>{{ transaction.quantity }}</td>
+                    <td>${{ "%.2f"|format(transaction.price) }}</td>
+                    <td class="coin-price">${{ "%.2f"|format(transaction.quantity * transaction.price) }}</td>
+                  </tr>
+                  {% else %}
+                  <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                      <i class="fa-solid fa-inbox me-2"></i>No transactions yet
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmationModalLabel">Confirm Trade</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center mb-4">
+          <i class="fa-solid fa-circle-question text-accent" style="font-size: 3rem;"></i>
+        </div>
+        <p class="text-center">You are about to <strong id="tradeTypeDisplay"></strong></p>
+        <div class="trade-confirmation-details">
+          <div class="d-flex justify-content-between py-2 border-bottom">
+            <span class="text-muted">Order Type</span>
+            <span id="orderTypeDisplay" class="fw-bold"></span>
+          </div>
+          <div class="d-flex justify-content-between py-2 border-bottom">
+            <span class="text-muted">Asset</span>
+            <span id="tradeAsset" class="fw-bold"></span>
+          </div>
+          <div class="d-flex justify-content-between py-2 border-bottom">
+            <span class="text-muted">Quantity</span>
+            <span id="tradeQuantity" class="fw-bold"></span>
+          </div>
+          <div class="d-flex justify-content-between py-2">
+            <span class="text-muted">Estimated Total</span>
+            <span id="tradeTotal" class="fw-bold text-accent"></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary-custom" id="confirmTradeBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .trade-summary {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+  }
+  
+  .trade-total {
+    font-weight: 600;
+    font-size: 1.125rem;
+  }
+  
+  .nav-pills .nav-link {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 500;
+    font-size: 0.875rem;
+  }
+  
+  .nav-pills .nav-link.active {
+    background: var(--positive);
+    color: white;
+  }
+  
+  .nav-pills .nav-link#sell-tab.active {
+    background: var(--negative);
+  }
+  
+  .trade-confirmation-details {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    margin-top: var(--space-md);
+  }
+</style>
+
+<script>
+  let currentChart = null;
+  let selectedSymbol = 'bitcoin';
+  let currentTimeframe = '7';
+  let currentOrderType = 'market';
+  let currentSide = 'buy';
+
+  async function fetchChartData(symbol, days) {
+    try {
+      const response = await fetch(`https://api.coingecko.com/api/v3/coins/${symbol}/market_chart?vs_currency=usd&days=${days}`);
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error('Error fetching chart data:', error);
+      return null;
+    }
+  }
+
+  async function updateChart(symbol, name = null) {
+    selectedSymbol = symbol;
+    const data = await fetchChartData(symbol, currentTimeframe);
+    
+    if (!data || !data.prices) {
+      document.querySelector('.chart-container').innerHTML = 
+        '<div class="d-flex align-items-center justify-content-center h-100 text-muted"><i class="fa-solid fa-exclamation-triangle me-2"></i>Unable to load chart</div>';
+      return;
+    }
+
+    const prices = data.prices.map(price => price[1]);
+    const labels = data.prices.map(price => {
+      const date = new Date(price[0]);
+      return currentTimeframe === '1' ? date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : date.toLocaleDateString();
+    });
+
+    const currentPrice = prices[prices.length - 1];
+    const firstPrice = prices[0];
+    const priceChange = ((currentPrice - firstPrice) / firstPrice) * 100;
+    const color = priceChange >= 0 ? '#0ecb81' : '#f6465d';
+
+    if (name) {
+      document.getElementById('chartTitle').textContent = `${symbol.toUpperCase()}/USD`;
+    }
+    document.getElementById('chartPrice').textContent = `$${currentPrice.toLocaleString()}`;
+    document.getElementById('chartPrice').className = `ms-2 ${priceChange >= 0 ? 'text-positive' : 'text-negative'}`;
+
+    const ctx = document.getElementById('myChart').getContext('2d');
+    
+    if (currentChart) {
+      currentChart.destroy();
+    }
+
+    currentChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: `${symbol.toUpperCase()} Price`,
+          data: prices,
+          borderColor: color,
+          backgroundColor: `${color}20`,
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 0,
+          pointHoverRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          intersect: false,
+          mode: 'index'
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#1a2029',
+            titleColor: '#e8e9ea',
+            bodyColor: '#e8e9ea',
+            borderColor: '#2a303c',
+            borderWidth: 1,
+            padding: 12,
+            displayColors: false,
+            callbacks: {
+              label: function(context) {
+                return '$' + context.parsed.y.toLocaleString();
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: '#2a303c', drawBorder: false },
+            ticks: { color: '#6b7280', maxTicksLimit: 8 }
+          },
+          y: {
+            grid: { color: '#2a303c', drawBorder: false },
+            ticks: { 
+              color: '#6b7280',
+              callback: function(value) {
+                return '$' + value.toLocaleString();
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function setChartTimeframe(days) {
+    currentTimeframe = days;
+    updateChart(selectedSymbol);
+  }
+
+  // Track order type and side changes
+  document.querySelectorAll('[id$="-tab"]').forEach(tab => {
+    tab.addEventListener('shown.bs.tab', function(e) {
+      const target = e.target.getAttribute('data-bs-target');
+      if (target === '#market-form' || target === '#limit-form' || target === '#stop-form') {
+        currentOrderType = target.replace('#', '').replace('-form', '');
+        updateSubmitButton();
+      } else if (target === '#buy-form' || target === '#sell-form') {
+        currentSide = target.replace('#', '').replace('-form', '');
+        updateSubmitButton();
+      }
+    });
+  });
+
+  function updateSubmitButton() {
+    const btnId = currentOrderType + 'SubmitBtn';
+    const btn = document.getElementById(btnId);
+    if (btn) {
+      const icon = currentSide === 'buy' ? 'fa-arrow-up' : 'fa-arrow-down';
+      btn.innerHTML = `<i class="fa-solid ${icon}"></i> ${currentSide.charAt(0).toUpperCase() + currentSide.slice(1)}`;
+      btn.className = `btn btn-primary-custom btn-${currentSide} w-100`;
+    }
+    
+    // Update the hidden type field for the current form
+    const typeFieldId = currentOrderType + 'Type';
+    const typeField = document.getElementById(typeFieldId);
+    if (typeField) {
+      typeField.value = currentSide;
+    }
+  }
+
+  function showConfirmation(event, orderType) {
+    event.preventDefault();
+    const form = event.target;
+    
+    // First, update the type hidden field to ensure it's set correctly
+    const typeFieldId = orderType + 'Type';
+    const typeField = document.getElementById(typeFieldId);
+    if (typeField) {
+      typeField.value = currentSide;
+    }
+    
+    const quantityInput = form.querySelector('input[name="quantity"]');
+    const symbolSelect = form.querySelector('select[name="symbol"]');
+    const orderTypeInput = form.querySelector('input[name="order_type"]');
+    
+    const quantity = quantityInput ? quantityInput.value : '';
+    const symbol = symbolSelect ? symbolSelect.value : '';
+    const orderTypeVal = orderTypeInput ? orderTypeInput.value : orderType;
+
+    if (!quantity || isNaN(quantity) || quantity <= 0) {
+      alert('Please enter a valid quantity');
+      return false;
+    }
+
+    document.getElementById('tradeTypeDisplay').textContent = `${currentSide.toUpperCase()} ${quantity} ${symbol.toUpperCase()}`;
+    document.getElementById('orderTypeDisplay').textContent = orderTypeVal.charAt(0).toUpperCase() + orderTypeVal.slice(1).replace('_', ' ');
+    document.getElementById('tradeAsset').textContent = symbol.toUpperCase();
+    document.getElementById('tradeQuantity').textContent = quantity;
+    document.getElementById('tradeTotal').textContent = '$0.00 (Estimate)';
+
+    document.getElementById('confirmTradeBtn').onclick = function() {
+      // The type hidden field is already set in the form, just submit
+      form.submit();
+    };
+
+    const modal = new bootstrap.Modal(document.getElementById('confirmationModal'));
+    modal.show();
+    return false;
+  }
+
+  // Store current prices
+  let coinPrices = {};
+  
+  async function fetchPrices() {
+    try {
+      const response = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1');
+      const data = await response.json();
+      data.forEach(coin => {
+        coinPrices[coin.id] = coin.current_price;
+      });
+    } catch (error) {
+      console.error('Error fetching prices:', error);
+    }
+  }
+  
+  function calculateTotal(form) {
+    const quantity = parseFloat(form.querySelector('input[name="quantity"]')?.value) || 0;
+    const symbol = form.querySelector('select[name="symbol"]')?.value;
+    const price = coinPrices[symbol] || 0;
+    const total = quantity * price;
+    
+    const totalSpan = form.querySelector('.trade-total');
+    if (totalSpan) {
+      totalSpan.textContent = '$' + total.toFixed(2);
+    }
+  }
+
+  // Initialize
+  document.addEventListener('DOMContentLoaded', function() {
+    updateChart('bitcoin', 'Bitcoin');
+    fetchPrices();
+    
+    // Add event listeners
+    document.querySelectorAll('input[name="quantity"]').forEach(input => {
+      input.addEventListener('input', function() {
+        const form = this.closest('form');
+        calculateTotal(form);
+      });
+    });
+    
+    document.querySelectorAll('select[name="symbol"]').forEach(select => {
+      select.addEventListener('change', function() {
+        const form = this.closest('form');
+        calculateTotal(form);
+      });
+    });
+  });
+</script>
+{% endblock %}

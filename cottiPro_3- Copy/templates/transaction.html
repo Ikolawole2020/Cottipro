@@ -1,0 +1,75 @@
+{% extends "base.html"%}
+
+{% block content %}
+<div class="container py-4">
+  <div class="card-custom">
+    <div class="card-header-custom">
+      <h5 class="mb-0"><i class="fa-solid fa-history me-2 text-accent"></i>Transaction History</h5>
+      <a href="{{ url_for('main.assets') }}" class="btn btn-secondary-custom btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i>Back to Assets
+      </a>
+    </div>
+    <div class="card-body-custom p-0">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>Date & Time</th>
+            <th>Asset</th>
+            <th>Type</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for transaction in transactions %}
+          <tr>
+            <td class="text-muted">
+              {% if transaction.timestamp %}
+                {{ transaction.timestamp.strftime('%Y-%m-%d') }}
+                <span class="text-muted ms-1">{{ transaction.timestamp.strftime('%H:%M:%S') }}</span>
+              {% else %}
+                N/A
+              {% endif %}
+            </td>
+            <td>
+              <div class="coin-cell">
+                <div class="coin-icon" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); display: flex; align-items: center; justify-content: center; color: var(--bg-primary); font-weight: 700; font-size: 0.75rem;">
+                  {{ (transaction.symbol|upper)[:1] }}
+                </div>
+                <span class="coin-name">{{ transaction.symbol|upper }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="badge-custom {{ 'badge-success' if transaction.type == 'buy' else 'badge-danger' }}">
+                <i class="fa-solid {{ 'fa-arrow-up' if transaction.type == 'buy' else 'fa-arrow-down' }} me-1"></i>
+                {{ transaction.type|upper }}
+              </span>
+            </td>
+            <td class="coin-price">{{ transaction.quantity }}</td>
+            <td>${{ "%.2f"|format(transaction.price) }}</td>
+            <td class="coin-price">${{ "%.2f"|format(transaction.quantity * transaction.price) }}</td>
+            <td>
+              <span class="badge-custom {{ 'badge-success' if transaction.status == 'completed' else 'badge-warning' if transaction.status == 'pending' else 'badge-danger' }}">
+                {{ transaction.status }}
+              </span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center py-5">
+              <i class="fa-solid fa-inbox text-muted me-2" style="font-size: 2rem;"></i>
+              <p class="mb-0 text-muted">No transactions available yet.</p>
+              <a href="{{ url_for('main.exchange') }}" class="btn btn-primary-custom mt-3">
+                <i class="fa-solid fa-exchange me-1"></i> Start Trading
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

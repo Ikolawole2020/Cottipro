@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="fa-solid fa-user-shield me-2 text-accent"></i>Admin Dashboard</h2>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="stat-widget">
+        <div class="stat-widget-icon">
+          <i class="fa-solid fa-users"></i>
+        </div>
+        <div class="stat-widget-title">Total Users</div>
+        <div class="stat-widget-value">{{ users|length }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-widget">
+        <div class="stat-widget-icon">
+          <i class="fa-solid fa-arrow-right-arrow-left"></i>
+        </div>
+        <div class="stat-widget-title">Pending Transactions</div>
+        <div class="stat-widget-value">
+          {% set pending_count = namespace(count=0) %}
+          {% for user in users %}
+            {% for transaction in user.transactions %}
+              {% if transaction.status == 'pending' %}
+                {% set pending_count.count = pending_count.count + 1 %}
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+          {{ pending_count.count }}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-widget">
+        <div class="stat-widget-icon">
+          <i class="fa-solid fa-dollar-sign"></i>
+        </div>
+        <div class="stat-widget-title">Total Balance</div>
+        <div class="stat-widget-value">
+          ${{ "%.0f"|format(total_balance or 0) }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="card-custom mb-4">
+    <div class="card-header-custom">
+      <h5 class="mb-0"><i class="fa-solid fa-users me-2 text-accent"></i>Users</h5>
+    </div>
+    <div class="card-body-custom p-0">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>Balance</th>
+            <th>Transactions</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if users %}
+          {% for user in users %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="user-avatar-sm">{{ user.email[:1]|upper }}</div>
+                <span>{{ user.email }}</span>
+              </div>
+            </td>
+            <td class="coin-price">${{ "%.2f"|format(user.wallet.balance if user.wallet else 0.0) }}</td>
+            <td>
+              <a href="{{ url_for('admin.user_transactions', user_id=user.id) }}" class="btn btn-sm btn-secondary-custom">
+                <i class="fa-solid fa-list"></i> View
+              </a>
+            </td>
+            <td>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="btn btn-sm btn-secondary-custom">
+                  <i class="fa-solid fa-edit"></i> Edit
+                </a>
+                <a href="{{ url_for('admin.delete_user', user_id=user.id) }}" class="btn btn-sm btn-danger-custom" onclick="return confirm('Are you sure you want to delete this user?')">
+                  <i class="fa-solid fa-trash"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr>
+            <td colspan="4" class="text-center py-5 text-muted">
+              <i class="fa-solid fa-users me-2"></i>No users found
+            </td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pending Transactions -->
+  <div class="card-custom">
+    <div class="card-header-custom">
+      <h5 class="mb-0"><i class="fa-solid fa-clock me-2 text-accent"></i>Pending Transactions</h5>
+    </div>
+    <div class="card-body-custom p-0">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Type</th>
+            <th>Asset</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% set has_pending = namespace(false=false) %}
+          {% for user in users %}
+            {% for transaction in user.transactions %}
+              {% if transaction.status == 'pending' %}
+                {% set has_pending.true = true %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="user-avatar-sm">{{ user.email[:1]|upper }}</div>
+                      <span>{{ user.email }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge-custom 
+                      {% if transaction.type == 'deposit' %}badge-success
+                      {% elif transaction.type == 'withdraw' %}badge-danger
+                      {% elif transaction.type == 'transfer' %}badge-info
+                      {% elif transaction.type == 'buy' %}badge-success
+                      {% elif transaction.type == 'sell' %}badge-danger
+                      {% else %}badge-warning{% endif %}">
+                      {{ transaction.type|upper }}
+                    </span>
+                  </td>
+                  <td>{{ transaction.symbol|upper }}</td>
+                  <td class="coin-price">
+                    {% if transaction.type in ['deposit', 'withdraw', 'transfer'] %}
+                      ${{ "%.2f"|format(transaction.quantity) }}
+                    {% else %}
+                      ${{ "%.2f"|format(transaction.quantity * transaction.price) }}
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="badge-custom badge-warning">
+                      {{ transaction.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <a href="{{ url_for('admin.approve_transaction', transaction_id=transaction.id) }}" class="btn btn-sm btn-primary-custom" style="background: var(--positive);">
+                        <i class="fa-solid fa-check"></i> Approve
+                      </a>
+                      <a href="{{ url_for('admin.reject_transaction', transaction_id=transaction.id) }}" class="btn btn-sm btn-danger-custom">
+                        <i class="fa-solid fa-times"></i> Reject
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+          
+          {% if not has_pending.true %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">
+              <i class="fa-solid fa-check-circle me-2"></i>No pending transactions
+            </td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+  .user-avatar-sm {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bg-primary);
+    font-weight: 600;
+    font-size: 0.8125rem;
+  }
+
+  .btn-danger-custom {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--negative-bg);
+    border: none;
+    border-radius: var(--radius-md);
+    color: var(--negative);
+    font-weight: 500;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-decoration: none;
+  }
+
+  .btn-danger-custom:hover {
+    background: var(--negative);
+    color: white;
+  }
+</style>
+{% endblock %}

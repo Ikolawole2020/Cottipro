@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Market Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="stat-widget">
+        <div class="stat-widget-icon">
+          <i class="fa-solid fa-chart-pie"></i>
+        </div>
+        <div class="stat-widget-title">Total Market Cap</div>
+        <div class="stat-widget-value">${{ "{:,.0f}".format(total_market_cap) }}</div>
+        <div class="stat-widget-change {{ 'positive' if market_cap_change is not none and market_cap_change > 0 else 'negative' }}">
+          <i class="fa-solid {{ 'fa-caret-up' if market_cap_change is not none and market_cap_change > 0 else 'fa-caret-down' }}"></i>
+          {{ "%.2f"|format(market_cap_change) }}%
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-widget">
+        <div class="stat-widget-icon">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div class="stat-widget-title">24h Volume</div>
+        <div class="stat-widget-value">${{ "{:,.0f}".format(total_volume) }}</div>
+        <div class="stat-widget-change {{ 'positive' if volume_change is not none and volume_change > 0 else 'negative' }}">
+          <i class="fa-solid {{ 'fa-caret-up' if volume_change is not none and volume_change > 0 else 'fa-caret-down' }}"></i>
+          {{ "%.2f"|format(volume_change) }}%
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-widget">
+        <div class="stat-widget-icon">
+          <i class="fa-brands fa-bitcoin"></i>
+        </div>
+        <div class="stat-widget-title">BTC Dominance</div>
+        <div class="stat-widget-value">{{ "%.1f"|format(btc_dominance) }}%</div>
+        <div class="stat-widget-change {{ 'positive' if btc_dominance_change is not none and btc_dominance_change > 0 else 'negative' }}">
+          <i class="fa-solid {{ 'fa-caret-up' if btc_dominance_change is not none and btc_dominance_change > 0 else 'fa-caret-down' }}"></i>
+          {{ "%.2f"|format(btc_dominance_change) }}%
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Market Table -->
+  <div class="card-custom">
+    <div class="card-header-custom">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <h2 class="h4 mb-0">
+          <i class="fa-solid fa-list me-2 text-accent"></i>Market Overview
+        </h2>
+        <div class="search-input-wrapper" style="width: 280px;">
+          <i class="fa-solid fa-search search-icon"></i>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search coins...">
+        </div>
+      </div>
+    </div>
+    <div class="card-body-custom p-0">
+      <div class="table-responsive">
+        <table class="table-custom" id="marketTable">
+          <thead>
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th>Coin</th>
+              <th>Price</th>
+              <th>24h Change</th>
+              <th>Market Cap</th>
+              <th>Volume (24h)</th>
+              <th>Last 7 Days</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if market_data %}
+            {% for coin in market_data %}
+            <tr class="coin-row" onclick="window.location.href='{{ url_for('main.exchange') }}'">
+              <td>
+                <span class="text-muted">{{ loop.index }}</span>
+              </td>
+              <td>
+                <div class="coin-cell">
+                  <img src="{{ coin.image }}" alt="{{ coin.name }}" class="coin-icon">
+                  <div>
+                    <span class="coin-name">{{ coin.name }}</span>
+                    <span class="coin-symbol">{{ coin.symbol|upper }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="coin-price">${{ "%.2f"|format(coin.current_price) }}</td>
+              <td>
+                <span class="coin-change {{ 'positive' if coin.price_change_percentage_24h is not none and coin.price_change_percentage_24h > 0 else 'negative' }}">
+                  <i class="fa-solid {{ 'fa-caret-up' if coin.price_change_percentage_24h is not none and coin.price_change_percentage_24h > 0 else 'fa-caret-down' }}"></i>
+                  {% set change = coin.price_change_percentage_24h if coin.price_change_percentage_24h is not none else 0 %}
+                  {{ "%.2f"|format(change|abs) }}%
+                </span>
+              </td>
+              <td>${{ "{:,}".format(coin.market_cap|int) }}</td>
+              <td>${{ "{:,}".format(coin.total_volume|int) }}</td>
+              <td>
+                <div class="sparkline" data-positive="{{ 'true' if coin.price_change_percentage_24h is not none and coin.price_change_percentage_24h > 0 else 'false' }}">
+                  <i class="fa-solid fa-chart-line text-positive"></i>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+              <td colspan="7" class="text-center py-5">
+                <i class="fa-solid fa-exclamation-circle text-muted me-2"></i>
+                No market data available
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .sparkline {
+    width: 60px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .sparkline[data-positive="false"] .fa-chart-line {
+    color: var(--negative) !important;
+  }
+</style>
+
+<script>
+  // Search functionality
+  document.getElementById('searchInput').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#marketTable .coin-row');
+    
+    rows.forEach(row => {
+      const coinName = row.querySelector('.coin-name').textContent.toLowerCase();
+      const coinSymbol = row.querySelector('.coin-symbol').textContent.toLowerCase();
+      if (coinName.includes(searchTerm) || coinSymbol.includes(searchTerm)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+</script>
+{% endblock %}

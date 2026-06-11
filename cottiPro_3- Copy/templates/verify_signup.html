@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card-custom">
+                <div class="card-header-custom text-center">
+                    <h4><i class="fa-solid fa-envelope-circle-check me-2"></i>Email Verification</h4>
+                </div>
+                <div class="card-body-custom text-center p-4">
+                    <p class="text-muted mb-4">
+                        We've sent a verification code to your email address. 
+                        Please enter the code below to verify your account.
+                    </p>
+                    
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ 'info' if category == 'message' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    {% endwith %}
+                    
+                    <form method="POST" action="{{ url_for('auth.verify_signup') }}">
+                        <div class="mb-3">
+                            <label for="verification_code" class="form-label">Verification Code</label>
+                            <input type="text" class="form-control" id="verification_code" name="verification_code" 
+                                   placeholder="Enter 6-digit code" maxlength="6" required autofocus>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary-custom">
+                                <i class="fa-solid fa-check me-2"></i>Verify Email
+                            </button>
+                            <a href="{{ url_for('auth.resend_verification') }}" class="btn btn-outline-secondary">
+                                <i class="fa-solid fa-redo me-2"></i>Resend Code
+                            </a>
+                        </div>
+                    </form>
+                    
+                    <hr class="my-4">
+                    
+                    <p class="text-muted small mb-0">
+                        Already verified? <a href="{{ url_for('auth.login') }}">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

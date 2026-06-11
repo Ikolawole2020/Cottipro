@@ -1,0 +1,464 @@
+{% extends "base.html"%}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-background"></div>
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <div class="hero-content">
+          <h1 class="hero-title fade-in">Trade Crypto with Confidence</h1>
+          <p class="hero-subtitle fade-in stagger-1">
+            The world's leading digital asset trading platform. Secure, fast, and professional trading services for millions of users in over 130 countries.
+          </p>
+          <div class="hero-cta fade-in stagger-2">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary-custom">
+              <i class="fa-solid fa-rocket"></i> Get Started
+            </a>
+            <a href="{{ url_for('main.exchange') }}" class="btn btn-secondary-custom">
+              <i class="fa-solid fa-play"></i> Start Trading
+            </a>
+          </div>
+          <div class="hero-stats fade-in stagger-3 mt-4">
+            <div class="d-flex gap-3 flex-wrap">
+              <div class="stat-mini">
+                <span class="stat-mini-value">$50B+</span>
+                <span class="stat-mini-label">Trading Volume</span>
+              </div>
+              <div class="stat-mini">
+                <span class="stat-mini-value">2M+</span>
+                <span class="stat-mini-label">Users</span>
+              </div>
+              <div class="stat-mini">
+                <span class="stat-mini-value">130+</span>
+                <span class="stat-mini-label">Countries</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="hero-visual">
+          <div class="hero-card-preview">
+            <div class="preview-header">
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+            </div>
+            <div class="preview-chart">
+              <canvas id="heroChart"></canvas>
+            </div>
+            <div class="preview-stats">
+              <div class="preview-stat">
+                <span class="label">BTC</span>
+                <span class="value text-positive">+2.45%</span>
+              </div>
+              <div class="preview-stat">
+                <span class="label">ETH</span>
+                <span class="value text-positive">+1.82%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Crypto Ticker Strip -->
+{% if market_data %}
+<section class="ticker-strip">
+  <div class="ticker-track">
+    {% for coin in market_data[:10] %}
+    <div class="ticker-item">
+      <img src="{{ coin.image }}" alt="{{ coin.name }}">
+      <span class="ticker-name">{{ coin.symbol|upper }}</span>
+      <span class="ticker-price">${{ "%.2f"|format(coin.current_price) }}</span>
+      <span class="ticker-change {{ 'text-positive' if coin.price_change_percentage_24h is not none and coin.price_change_percentage_24h > 0 else 'text-negative' }}">
+        <i class="fa-solid {{ 'fa-caret-up' if coin.price_change_percentage_24h is not none and coin.price_change_percentage_24h > 0 else 'fa-caret-down' }}"></i>
+        {{ "%.2f"|format((coin.price_change_percentage_24h if coin.price_change_percentage_24h is not none else 0)|abs) }}%
+      </span>
+    </div>
+    {% endfor %}
+    <!-- Duplicate for seamless scroll -->
+    {% for coin in market_data[:10] %}
+    <div class="ticker-item">
+      <img src="{{ coin.image }}" alt="{{ coin.name }}">
+      <span class="ticker-name">{{ coin.symbol|upper }}</span>
+      <span class="ticker-price">${{ "%.2f"|format(coin.current_price) }}</span>
+      <span class="ticker-change {{ 'text-positive' if coin.price_change_percentage_24h is not none and coin.price_change_percentage_24h > 0 else 'text-negative' }}">
+        <i class="fa-solid {{ 'fa-caret-up' if coin.price_change_percentage_24h is not none and coin.price_change_percentage_24h > 0 else 'fa-caret-down' }}"></i>
+        {{ "%.2f"|format((coin.price_change_percentage_24h if coin.price_change_percentage_24h is not none else 0)|abs) }}%
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Market Overview -->
+<section class="py-4">
+  <div class="container">
+    <div class="market-overview fade-in">
+      <div class="row g-3">
+        {% if market_data %}
+        {% for coin in market_data[:4] %}
+        <div class="col-md-6 col-lg-3">
+          <a href="{{ url_for('main.exchange') }}" class="market-card">
+            <div class="market-card-content">
+              <div class="market-card-header">
+                <img src="{{ coin.image }}" alt="{{ coin.name }}" class="market-coin-icon">
+                <div>
+                  <span class="market-coin-name">{{ coin.name }}</span>
+                  <span class="market-coin-symbol">{{ coin.symbol|upper }}</span>
+                </div>
+              </div>
+              <div class="market-card-price">${{ "%.2f"|format(coin.current_price) }}</div>
+              <div class="market-card-change {{ 'positive' if coin.price_change_percentage_24h is not none and coin.price_change_percentage_24h > 0 else 'negative' }}">
+                <i class="fa-solid {{ 'fa-caret-up' if coin.price_change_percentage_24h is not none and coin.price_change_percentage_24h > 0 else 'fa-caret-down' }}"></i>
+                {{ "%.2f"|format((coin.price_change_percentage_24h if coin.price_change_percentage_24h is not none else 0)|abs) }}%
+              </div>
+            </div>
+          </a>
+        </div>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Why Choose BitVista</h2>
+      <p class="section-subtitle">Experience the future of digital asset trading with our advanced platform</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card fade-in">
+          <div class="feature-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h4 class="feature-title">Bank-Grade Security</h4>
+          <p class="feature-description">Your assets are protected by industry-leading security measures including cold storage, multi-signature wallets, and 24/7 monitoring.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card fade-in stagger-1">
+          <div class="feature-icon">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <h4 class="feature-title">Lightning Fast</h4>
+          <p class="feature-description">Execute trades in milliseconds with our high-performance matching engine capable of processing millions of transactions per second.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card fade-in stagger-2">
+          <div class="feature-icon">
+            <i class="fa-solid fa-globe"></i>
+          </div>
+          <h4 class="feature-title">Global Access</h4>
+          <p class="feature-description">Trade from anywhere in the world with support for 130+ countries and multiple languages.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card fade-in">
+          <div class="feature-icon">
+            <i class="fa-solid fa-chart-simple"></i>
+          </div>
+          <h4 class="feature-title">Advanced Charts</h4>
+          <p class="feature-description">Professional-grade trading tools with advanced charting, indicators, and real-time market analysis.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card fade-in stagger-1">
+          <div class="feature-icon">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <h4 class="feature-title">24/7 Support</h4>
+          <p class="feature-description">Our dedicated support team is available around the clock to assist you with any questions or concerns.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card fade-in stagger-2">
+          <div class="feature-icon">
+            <i class="fa-solid fa-coins"></i>
+          </div>
+          <h4 class="feature-title">300+ Assets</h4>
+          <p class="feature-description">Access hundreds of digital assets including Bitcoin, Ethereum, and popular altcoins.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Platform Section -->
+<section class="platform-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Trade Anywhere, Anytime</h2>
+      <p class="section-subtitle">Access your portfolio from any device with our multi-platform support</p>
+    </div>
+    
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <div class="platform-features">
+          <div class="platform-card mb-3 fade-in">
+            <div class="platform-icon">
+              <i class="fa-brands fa-apple"></i>
+            </div>
+            <div class="platform-info">
+              <h5>iOS App</h5>
+              <p class="mb-0 text-secondary">Download from App Store</p>
+            </div>
+          </div>
+          <div class="platform-card mb-3 fade-in stagger-1">
+            <div class="platform-icon">
+              <i class="fa-brands fa-android"></i>
+            </div>
+            <div class="platform-info">
+              <h5>Android App</h5>
+              <p class="mb-0 text-secondary">Download from Play Store</p>
+            </div>
+          </div>
+          <div class="platform-card mb-3 fade-in stagger-2">
+            <div class="platform-icon">
+              <i class="fa-solid fa-desktop"></i>
+            </div>
+            <div class="platform-info">
+              <h5>Web Platform</h5>
+              <p class="mb-0 text-secondary">Trade in your browser</p>
+            </div>
+          </div>
+          <div class="platform-card fade-in stagger-3">
+            <div class="platform-icon">
+              <i class="fa-brands fa-windows"></i>
+            </div>
+            <div class="platform-info">
+              <h5>Desktop App</h5>
+              <p class="mb-0 text-secondary">Windows & Mac compatible</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="device-mockup mockup-desktop fade-in">
+          <img src="/static/images/dskchat.png" alt="Desktop Platform" class="img-fluid">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5">
+  <div class="container">
+    <div class="cta-banner">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h3 class="cta-title">Ready to start trading?</h3>
+          <p class="cta-subtitle mb-0">Join millions of users and start your crypto journey today.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary-custom btn-lg">
+            <i class="fa-solid fa-user-plus"></i> Create Account
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Additional Home Page Styles */
+  .stat-mini {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .stat-mini-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+  }
+  
+  .stat-mini-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  
+  .hero-visual {
+    position: relative;
+  }
+  
+  .hero-card-preview {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: var(--space-lg);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+  
+  .preview-header {
+    display: flex;
+    gap: 6px;
+    margin-bottom: var(--space-md);
+  }
+  
+  .preview-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--border-color);
+  }
+  
+  .preview-dot:first-child { background: #ff5f57; }
+  .preview-dot:nth-child(2) { background: #febc2e; }
+  .preview-dot:nth-child(3) { background: #28c840; }
+  
+  .preview-chart {
+    height: 150px;
+    margin-bottom: var(--space-md);
+  }
+  
+  .preview-stats {
+    display: flex;
+    gap: var(--space-md);
+  }
+  
+  .preview-stat {
+    flex: 1;
+    padding: var(--space-sm);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    text-align: center;
+  }
+  
+  .preview-stat .label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  
+  .preview-stat .value {
+    font-weight: 600;
+  }
+  
+  .market-card {
+    display: block;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    transition: all var(--transition-normal);
+  }
+  
+  .market-card:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  }
+  
+  .market-card-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+  
+  .market-card-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+  
+  .market-coin-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+  }
+  
+  .market-coin-name {
+    display: block;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  
+  .market-coin-symbol {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  
+  .market-card-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+  
+  .market-card-change {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  
+  .market-card-change.positive { color: var(--positive); }
+  .market-card-change.negative { color: var(--negative); }
+  
+  .cta-banner {
+    background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-tertiary) 100%);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+  }
+  
+  .cta-title {
+    margin-bottom: var(--space-xs);
+  }
+  
+  .cta-subtitle {
+    color: var(--text-secondary);
+  }
+  
+  .btn-lg {
+    padding: var(--space-md) var(--space-xl);
+    font-size: 1rem;
+  }
+</style>
+
+<script>
+  // Hero mini chart
+  document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('heroChart');
+    if (ctx) {
+      const heroChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [{
+            data: [42000, 43500, 42800, 44200, 45600, 44800, 46500],
+            borderColor: '#0ecb81',
+            borderWidth: 2,
+            fill: true,
+            backgroundColor: 'rgba(14, 203, 129, 0.1)',
+            tension: 0.4,
+            pointRadius: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { display: false },
+            y: { display: false }
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends "base.html"%}
+
+{% block content %}
+<div class="legal-page">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <!-- Back Button -->
+        <a href="{{ url_for('main.index') }}" class="back-link mb-4 d-inline-block">
+          <i class="fa-solid fa-arrow-left me-2"></i>Back to Home
+        </a>
+
+        <div class="card-custom">
+          <div class="card-header-custom">
+            <h2 class="mb-0"><i class="fa-solid fa-building me-2 text-accent"></i>About BitVista</h2>
+          </div>
+          <div class="card-body-custom">
+            <div class="legal-content">
+              <h3>Our Story</h3>
+              <p>BitVista, founded in 2019, currently ranks among the top 5 exchanges in the world. We are a digital asset derivatives exchange, and now rank 4th among crypto exchanges worldwide. Users can securely trade Bitcoin, Ethereum and other cryptocurrencies on our platform.</p>
+
+              <h3>Partnerships</h3>
+              <p>In April 2021, the Miami Heat announced a long-term partnership with BitVista, making us the official and exclusive cryptocurrency partner of the Miami Heat. Starting with the 2021-22 NBA season, the Miami Heat's home is known as "BitVista Arena."</p>
+
+              <h3>Funding</h3>
+              <p>In July 2021, BitVista completed a $900 million Series B financing, with a post-investment valuation of $18 billion - the largest financing in the history of the encryption industry.</p>
+
+              <h3>Our Mission</h3>
+              <p>We are committed to providing secure, trusted digital asset trading and asset management services to millions of users in more than 130 countries worldwide.</p>
+
+              <div class="features-mini mt-4">
+                <div class="feature-mini-item">
+                  <i class="fa-solid fa-shield-halved text-positive"></i>
+                  <span>Bank-Grade Security</span>
+                </div>
+                <div class="feature-mini-item">
+                  <i class="fa-solid fa-globe text-accent"></i>
+                  <span>130+ Countries</span>
+                </div>
+                <div class="feature-mini-item">
+                  <i class="fa-solid fa-users text-info"></i>
+                  <span>2M+ Users</span>
+                </div>
+                <div class="feature-mini-item">
+                  <i class="fa-solid fa-bolt text-warning"></i>
+                  <span>Fast Execution</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legal Links -->
+        <div class="card-custom mt-4">
+          <div class="card-header-custom">
+            <h5 class="mb-0"><i class="fa-solid fa-gavel me-2 text-accent"></i>Legal Information</h5>
+          </div>
+          <div class="card-body-custom">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <a href="#" class="legal-link">
+                  <i class="fa-solid fa-file-contract"></i>
+                  <span>Terms of Service</span>
+                </a>
+              </div>
+              <div class="col-md-6">
+                <a href="#" class="legal-link">
+                  <i class="fa-solid fa-shield-alt"></i>
+                  <span>Privacy Policy</span>
+                </a>
+              </div>
+              <div class="col-md-6">
+                <a href="#" class="legal-link">
+                  <i class="fa-solid fa-coins"></i>
+                  <span>Trading Rules</span>
+                </a>
+              </div>
+              <div class="col-md-6">
+                <a href="#" class="legal-link">
+                  <i class="fa-solid fa-question-circle"></i>
+                  <span>FAQ</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .legal-page {
+    min-height: calc(100vh - 200px);
+  }
+
+  .back-link {
+    color: var(--text-secondary);
+    font-weight: 500;
+    transition: color var(--transition-fast);
+  }
+
+  .back-link:hover {
+    color: var(--accent-primary);
+  }
+
+  .legal-content h3 {
+    font-size: 1.25rem;
+    margin-top: var(--space-xl);
+    margin-bottom: var(--space-md);
+    color: var(--text-primary);
+  }
+
+  .legal-content h3:first-child {
+    margin-top: 0;
+  }
+
+  .legal-content p {
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .features-mini {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+  }
+
+  .feature-mini-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+  }
+
+  .feature-mini-item i {
+    font-size: 1.25rem;
+  }
+
+  .legal-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+  }
+
+  .legal-link:hover {
+    background: var(--bg-hover);
+    color: var(--accent-primary);
+  }
+
+  .legal-link i {
+    font-size: 1.25rem;
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fa-solid fa-shield-halved me-2"></i>Security Settings</h2>
+    
+    <!-- 2FA Section -->
+    <div class="card-custom mb-4">
+        <div class="card-header-custom">
+            <h5 class="mb-0"><i class="fa-solid fa-mobile-screen me-2"></i>Two-Factor Authentication (2FA)</h5>
+        </div>
+        <div class="card-body-custom">
+            {% if two_factor_enabled %}
+            <div class="alert alert-success">
+                <i class="fa-solid fa-check-circle me-2"></i>2FA is currently <strong>enabled</strong> on your account
+            </div>
+            <form method="POST" action="{{ url_for('main.disable_2fa') }}">
+                {{ two_factor_form.hidden_tag() }}
+                <div class="mb-3">
+                    {{ two_factor_form.code.label(class="form-label-custom") }}
+                    {{ two_factor_form.code(class="form-input-custom", placeholder="Enter 2FA code to disable") }}
+                </div>
+                <button type="submit" class="btn btn-danger">Disable 2FA</button>
+            </form>
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="fa-solid fa-exclamation-triangle me-2"></i>2FA is currently <strong>disabled</strong>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Scan this QR code with your authenticator app:</strong></p>
+                    <div class="text-center p-3 bg-dark rounded">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ provisioning_uri|urlencode }}" alt="2FA QR Code" class="img-fluid">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Or enter this secret manually:</strong></p>
+                    <code class="d-block p-2 bg-dark">{{ two_factor_form.secret.data }}</code>
+                    
+                    <form method="POST" class="mt-3">
+                        {{ two_factor_form.hidden_tag() }}
+                        {{ two_factor_form.secret(type="hidden") }}
+                        <div class="mb-3">
+                            {{ two_factor_form.code.label(class="form-label-custom") }}
+                            {{ two_factor_form.code(class="form-input-custom", placeholder="Enter 6-digit code") }}
+                        </div>
+                        {{ two_factor_form.submit(class="btn btn-primary-custom") }}
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- API Access Section -->
+    <div class="card-custom mb-4">
+        <div class="card-header-custom">
+            <h5 class="mb-0"><i class="fa-solid fa-code me-2"></i>API Access</h5>
+        </div>
+        <div class="card-body-custom">
+            {% if api_enabled %}
+            <div class="alert alert-success">
+                <i class="fa-solid fa-check-circle me-2"></i>API access is <strong>enabled</strong>
+            </div>
+            <p><strong>Your API Key:</strong></p>
+            <code class="d-block p-2 bg-dark mb-3">{{ api_key }}</code>
+            <form method="POST">
+                {{ api_key_form.hidden_tag() }}
+                {{ api_key_form.revoke(class="btn btn-danger") }}
+            </form>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fa-solid fa-info-circle me-2"></i>API access is <strong>disabled</strong>
+            </div>
+            <p>Generate an API key to access your account programmatically:</p>
+            <form method="POST">
+                {{ api_key_form.hidden_tag() }}
+                {{ api_key_form.submit(class="btn btn-primary-custom") }}
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Account Security Info -->
+    <div class="card-custom">
+        <div class="card-header-custom">
+            <h5 class="mb-0"><i class="fa-solid fa-user-shield me-2"></i>Account Security</h5>
+        </div>
+        <div class="card-body-custom">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item bg-transparent">
+                    <i class="fa-solid fa-check text-positive me-2"></i>Email verified: {{ 'Yes' if current_user.is_verified else 'No' }}
+                </li>
+                <li class="list-group-item bg-transparent">
+                    <i class="fa-solid fa-{{ 'check' if current_user.two_factor_enabled else 'times' }} text-{{ 'positive' if current_user.two_factor_enabled else 'negative' }} me-2"></i>2FA: {{ 'Enabled' if current_user.two_factor_enabled else 'Disabled' }}
+                </li>
+                <li class="list-group-item bg-transparent">
+                    <i class="fa-solid fa-{{ 'check' if current_user.kyc_status == 'approved' else 'clock' }} text-{{ 'positive' if current_user.kyc_status == 'approved' else 'warning' }} me-2"></i>KYC: {{ current_user.kyc_status|title }}
+                </li>
+                <li class="list-group-item bg-transparent">
+                    <i class="fa-solid fa-globe me-2"></i>Last login: {{ current_user.last_login.strftime('%Y-%m-%d %H:%M') if current_user.last_login else 'Never' }}
+                </li>
+                <li class="list-group-item bg-transparent">
+                    <i class="fa-solid fa-desktop me-2"></i>Last IP: {{ current_user.last_login_ip or 'Unknown' }}
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

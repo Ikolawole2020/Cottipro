@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Coin Header -->
+  <div class="row g-4 mb-4">
+    <div class="col-12">
+      <div class="card-custom">
+        <div class="card-body-custom">
+          <div class="d-flex align-items-center gap-3">
+            <img src="{{ coin.image }}" alt="{{ coin.name }}" class="coin-hero-icon" style="width: 64px; height: 64px;">
+            <div>
+              <h1 class="h3 mb-1">{{ coin.name }} <span class="text-muted">{{ coin.symbol|upper }}</span></h1>
+              <div class="d-flex align-items-center gap-2">
+                <span class="coin-price-hero">${{ "{:,.2f}".format(coin.current_price) }}</span>
+                <span class="coin-change-hero {{ 'positive' if coin.price_change_percentage_24h > 0 else 'negative' }}">
+                  <i class="fa-solid {{ 'fa-caret-up' if coin.price_change_percentage_24h > 0 else 'fa-caret-down' }}"></i>
+                  {{ "%.2f"|format(coin.price_change_percentage_24h|abs) }}%
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Price Chart -->
+  <div class="row g-4 mb-4">
+    <div class="col-12">
+      <div class="card-custom">
+        <div class="card-header-custom">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">{{ coin.symbol|upper }}/USD Price Chart</h5>
+            <div class="btn-group">
+              <button class="btn btn-sm btn-secondary-custom" onclick="loadChart('1')">24H</button>
+              <button class="btn btn-sm btn-secondary-custom" onclick="loadChart('7')">7D</button>
+              <button class="btn btn-sm btn-secondary-custom" onclick="loadChart('30')">30D</button>
+              <button class="btn btn-sm btn-secondary-custom" onclick="loadChart('90')">90D</button>
+              <button class="btn btn-sm btn-secondary-custom" onclick="loadChart('365')">1Y</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body-custom">
+          <div class="chart-container" style="height: 400px;">
+            <canvas id="coinChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Market Stats -->
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card-custom h-100">
+        <div class="card-header-custom">
+          <h5 class="mb-0">Market Statistics</h5>
+        </div>
+        <div class="card-body-custom">
+          <div class="stat-row">
+            <span class="stat-label">Market Cap</span>
+            <span class="stat-value">${{ "{:,.0f}".format(coin.market_cap) }}</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">24h Volume</span>
+            <span class="stat-value">${{ "{:,.0f}".format(coin.total_volume) }}</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">24h High</span>
+            <span class="stat-value">${{ "{:,.2f}".format(coin.high_24h) }}</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">24h Low</span>
+            <span class="stat-value">${{ "{:,.2f}".format(coin.low_24h) }}</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Circulating Supply</span>
+            <span class="stat-value">{{ "{:,.0f}".format(coin.circulating_supply) }}</span>
+          </div>
+          {% if coin.total_supply %}
+          <div class="stat-row">
+            <span class="stat-label">Total Supply</span>
+            <span class="stat-value">{{ "{:,.0f}".format(coin.total_supply) }}</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card-custom h-100">
+        <div class="card-header-custom">
+          <h5 class="mb-0">Quick Trade</h5>
+        </div>
+        <div class="card-body-custom">
+          <form method="POST" action="{{ url_for('main.exchange') }}">
+            {{ form.hidden_tag() if form else '' }}
+            <input type="hidden" name="symbol" value="{{ coin.id }}">
+            <div class="mb-3">
+              <label class="form-label-custom">Quantity</label>
+              <input type="number" name="quantity" class="form-input-custom" step="0.00000001" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label-custom">Order Type</label>
+              <select name="order_type" class="form-select-custom">
+                <option value="market">Market Order</option>
+                <option value="limit">Limit Order</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label-custom">Side</label>
+              <div class="btn-group w-100">
+                <button type="submit" name="type" value="buy" class="btn btn-primary-custom btn-buy flex-fill">
+                  <i class="fa-solid fa-arrow-up"></i> Buy
+                </button>
+                <button type="submit" name="type" value="sell" class="btn btn-primary-custom btn-sell flex-fill">
+                  <i class="fa-solid fa-arrow-down"></i> Sell
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .coin-hero-icon {
+    border-radius: 50%;
+  }
+  .coin-price-hero {
+    font-size: 2rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+  .coin-change-hero {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .coin-change-hero.positive { color: var(--positive); }
+  .coin-change-hero.negative { color: var(--negative); }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--text-muted); }
+  .stat-value { font-weight: 600; font-family: var(--font-mono); }
+  .btn-sell { background: var(--negative) !important; border-color: var(--negative) !important; }
+  .btn-sell:hover { background: #d63031 !important; }
+</style>
+
+<script>
+  let currentDays = '7';
+  const coinId = '{{ coin.id }}';
+  
+  async function loadChart(days) {
+    currentDays = days;
+    const ctx = document.getElementById('coinChart').getContext('2d');
+    
+    try {
+      const response = await fetch(`/api/coin_chart/${coinId}?days=${days}`);
+      const data = await response.json();
+      
+      if (!data.prices || data.prices.length === 0) {
+        document.querySelector('.chart-container').innerHTML = '<div class="text-center text-muted py-5">Chart data unavailable</div>';
+        return;
+      }
+      
+      const prices = data.prices.map(p => p[1]);
+      const labels = data.prices.map(p => {
+        const date = new Date(p[0]);
+        if (days === '1') return date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+        if (days === '7' || days === '30') return date.toLocaleDateString([], {month: 'short', day: 'numeric'});
+        return date.toLocaleDateString([], {month: 'short', year: '2-digit'});
+      });
+      
+      const firstPrice = prices[0];
+      const lastPrice = prices[prices.length - 1];
+      const change = ((lastPrice - firstPrice) / firstPrice) * 100;
+      const color = change >= 0 ? '#0ecb81' : '#f6465d';
+      
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: prices,
+            borderColor: color,
+            backgroundColor: color + '20',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 0,
+            pointHoverRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1a2029',
+              titleColor: '#e8e9ea',
+              bodyColor: '#e8e9ea',
+              borderColor: '#2a303c',
+              borderWidth: 1,
+              callbacks: {
+                label: function(context) {
+                  return '$' + context.parsed.y.toLocaleString();
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: '#2a303c', drawBorder: false },
+              ticks: { color: '#6b7280', maxTicksLimit: 8 }
+            },
+            y: {
+              grid: { color: '#2a303c', drawBorder: false },
+              ticks: { 
+                color: '#6b7280',
+                callback: function(value) {
+                  return '$' + value.toLocaleString();
+                }
+              }
+            }
+          }
+        }
+      });
+    } catch (error) {
+      console.error('Error loading chart:', error);
+      document.querySelector('.chart-container').innerHTML = '<div class="text-center text-muted py-5">Error loading chart</div>';
+    }
+  }
+  
+  // Load initial chart
+  document.addEventListener('DOMContentLoaded', function() {
+    loadChart('7');
+  });
+</script>
+{% endblock %}

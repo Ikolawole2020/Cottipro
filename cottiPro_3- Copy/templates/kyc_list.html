@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fa-solid fa-id-card me-2 text-accent"></i>KYC Verification Requests</h2>
+    <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-secondary-custom">
+      <i class="fa-solid fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Pending KYC -->
+  <div class="card-custom mb-4">
+    <div class="card-header-custom">
+      <h5 class="mb-0"><i class="fa-solid fa-clock me-2 text-warning"></i>Pending Verification</h5>
+    </div>
+    <div class="card-body-custom p-0">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Full Name</th>
+            <th>ID Type</th>
+            <th>ID Number</th>
+            <th>Country</th>
+            <th>Submitted</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in pending_users %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="user-avatar">{{ user.email[0]|upper }}</div>
+                <span>{{ user.email }}</span>
+              </div>
+            </td>
+            <td>{{ user.kyc_full_name or 'N/A' }}</td>
+            <td>{{ user.kyc_id_type|title if user.kyc_id_type else 'N/A' }}</td>
+            <td>{{ user.kyc_id_number or 'N/A' }}</td>
+            <td>{{ user.kyc_country or 'N/A' }}</td>
+            <td>{{ user.kyc_verified_at.strftime('%Y-%m-%d') if user.kyc_verified_at else 'Pending' }}</td>
+            <td>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('admin.approve_kyc', user_id=user.id) }}" class="btn btn-sm btn-success">
+                  <i class="fa-solid fa-check"></i> Approve
+                </a>
+                <a href="{{ url_for('admin.reject_kyc', user_id=user.id) }}" class="btn btn-sm btn-danger">
+                  <i class="fa-solid fa-times"></i> Reject
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center py-4 text-muted">
+              <i class="fa-solid fa-check-circle me-2"></i>No pending KYC applications
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- All KYC Records -->
+  <div class="card-custom">
+    <div class="card-header-custom">
+      <h5 class="mb-0"><i class="fa-solid fa-list me-2 text-accent"></i>All KYC Records</h5>
+    </div>
+    <div class="card-body-custom p-0">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Full Name</th>
+            <th>Status</th>
+            <th>ID Type</th>
+            <th>Country</th>
+            <th>Verified Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in all_users %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="user-avatar">{{ user.email[0]|upper }}</div>
+                <span>{{ user.email }}</span>
+              </div>
+            </td>
+            <td>{{ user.kyc_full_name or 'N/A' }}</td>
+            <td>
+              <span class="badge-custom {{ 'badge-success' if user.kyc_status == 'approved' else 'badge-warning' if user.kyc_status == 'submitted' else 'badge-danger' if user.kyc_status == 'rejected' else 'badge-secondary' }}">
+                {{ user.kyc_status|title }}
+              </span>
+            </td>
+            <td>{{ user.kyc_id_type|title if user.kyc_id_type else 'N/A' }}</td>
+            <td>{{ user.kyc_country or 'N/A' }}</td>
+            <td>{{ user.kyc_verified_at.strftime('%Y-%m-%d') if user.kyc_verified_at else '-' }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">No KYC records found</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+  }
+  .btn-success {
+    background: var(--positive) !important;
+    border-color: var(--positive) !important;
+  }
+  .btn-danger {
+    background: var(--negative) !important;
+    border-color: var(--negative) !important;
+  }
+  .badge-success { background: var(--positive); color: white; }
+  .badge-warning { background: #f39c12; color: white; }
+  .badge-danger { background: var(--negative); color: white; }
+  .badge-secondary { background: var(--text-muted); color: white; }
+</style>
+{% endblock %}

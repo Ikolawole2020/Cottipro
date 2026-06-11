@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fa-solid fa-passport me-2"></i>Identity Verification (KYC)</h2>
+    
+    {% if kyc_status == 'approved' %}
+    <div class="alert alert-success">
+        <i class="fa-solid fa-check-circle me-2"></i>Your identity has been verified!
+    </div>
+    {% elif kyc_status == 'submitted' %}
+    <div class="alert alert-info">
+        <i class="fa-solid fa-clock me-2"></i>Your KYC application is under review. This usually takes 1-2 business days.
+    </div>
+    {% elif kyc_status == 'rejected' %}
+    <div class="alert alert-danger">
+        <i class="fa-solid fa-times-circle me-2"></i>Your KYC application was rejected. Please submit again with correct information.
+    </div>
+    {% else %}
+    
+    <div class="card-custom">
+        <div class="card-header-custom">
+            <h5 class="mb-0">Complete Your KYC Verification</h5>
+        </div>
+        <div class="card-body-custom">
+            <p class="text-muted mb-4">Please provide accurate information matching your official ID document.</p>
+            
+            <form method="POST" class="row g-3">
+                {{ form.hidden_tag() }}
+                
+                <div class="col-md-6">
+                    {{ form.full_name.label(class="form-label-custom") }}
+                    {{ form.full_name(class="form-input-custom", placeholder="Full name as on ID") }}
+                </div>
+                
+                <div class="col-md-6">
+                    {{ form.date_of_birth.label(class="form-label-custom") }}
+                    {{ form.date_of_birth(class="form-input-custom", type="date") }}
+                </div>
+                
+                <div class="col-md-6">
+                    {{ form.nationality.label(class="form-label-custom") }}
+                    {{ form.nationality(class="form-select-custom") }}
+                </div>
+                
+                <div class="col-md-6">
+                    {{ form.id_type.label(class="form-label-custom") }}
+                    {{ form.id_type(class="form-select-custom") }}
+                </div>
+                
+                <div class="col-md-6">
+                    {{ form.id_number.label(class="form-label-custom") }}
+                    {{ form.id_number(class="form-input-custom", placeholder="ID number") }}
+                </div>
+                
+                <div class="col-md-6">
+                    {{ form.country.label(class="form-label-custom") }}
+                    {{ form.country(class="form-select-custom") }}
+                </div>
+                
+                <div class="col-12">
+                    {{ form.address.label(class="form-label-custom") }}
+                    {{ form.address(class="form-input-custom", placeholder="Street address") }}
+                </div>
+                
+                <div class="col-md-6">
+                    {{ form.city.label(class="form-label-custom") }}
+                    {{ form.city(class="form-input-custom", placeholder="City") }}
+                </div>
+                
+                <div class="col-12 mt-4">
+                    {{ form.submit(class="btn btn-primary-custom") }}
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="card-custom mt-4">
+        <div class="card-header-custom">
+            <h5 class="mb-0">Why Verify Your Identity?</h5>
+        </div>
+        <div class="card-body-custom">
+            <ul class="mb-0">
+                <li class="mb-2"><i class="fa-solid fa-check text-positive me-2"></i>Increase withdrawal limits</li>
+                <li class="mb-2"><i class="fa-solid fa-check text-positive me-2"></i>Enable fiat deposits and withdrawals</li>
+                <li class="mb-2"><i class="fa-solid fa-check text-positive me-2"></i>Enhanced account security</li>
+                <li><i class="fa-solid fa-check text-positive me-2"></i>Compliance with regulatory requirements</li>
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
